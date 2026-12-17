@@ -8,7 +8,7 @@
 
 ### 在线体验
 
-暂缺（待部署后补充链接）。
+https://touhou.080904.xyz
 
 ### 克隆仓库本地启动
 
@@ -81,7 +81,7 @@ Worker 以静态资产方式托管前端（`[assets]` 绑定 dist），无需 KV
 ## 借鉴的项目
 
 - **eraTW（TW 4.881）**：东方同人养成游戏。本作的角色名册、地点表、作息时间、行动指令、委托、约会、居住等机制参考其系统设计与 CSV/ERB 数据，详见 [eraTW 百科](https://gitgud.io/era-games-zh/touhou/eratw-sub-modding/-/wikis/home)。数值与流程按本作轻量化改编。
-- **minist**：类脑社区酒馆角色卡系统（Cloudflare Workers 部署）。本作的叙事预设导入、角色卡世界书注入与单入口静态托管思路借鉴该项目。
+- **[minist](https://github.com/atlaswong2018-hash/minist)**：类脑社区酒馆角色卡系统（Cloudflare Workers 部署）。本作的叙事预设导入、角色卡世界书注入与单入口静态托管思路借鉴该项目。
 
 ## 立绘作者与版权
 
