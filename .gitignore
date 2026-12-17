@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.wrangler/
+.env*
+.dev.vars*
+*.log
+tmp/
+/额外立绘/*_p0.png
+
+# 叙事预设仅本地使用，不上传
+docs/*preset*.json
+docs/预设.json
