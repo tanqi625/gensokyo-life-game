@@ -17,8 +17,8 @@
 需要 Node.js 22 及以上。
 
 ```bash
-git clone <仓库地址>
-cd gensokyo-life-public
+git clone git@github.com:tanqi625/gensokyo-life-game.git
+cd gensokyo-life-game
 npm ci
 npm run dev
 ```
