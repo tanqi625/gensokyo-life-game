@@ -16,7 +16,9 @@ export async function ask(config,state,id,text,update=()=>{},{narration,signal,k
     (indoors(state)?'室内':'户外')+(state.room||isPrivate(state.spot)?' · 私密空间':''),
     state.partner===id?'双方正在同行。':'双方未同行。',relationLine,
     '本回合为恋爱日常互动，保持温馨克制，描写尺度以叙事预设为准。',
-    '好感度 '+p.favor+'，恋慕程度 '+p.love+'，均上限 1000。近期经历：',...p.notes
+    '好感度 '+p.favor+'，恋慕程度 '+p.love+'，均上限 1000。',
+    p.notes.length?'近期经历（只承接事实、约定、情绪和未说完的话。旧回复的措辞、句式和格式不作为写作样例）：':'',
+    ...p.notes,p.notes.length?'近期经历结束。以下要求适用于本轮。':''
   ].filter(Boolean).join('\n')
   const messages=instructions(narration,{
     char:cast[id][0],user:state.player?.name||'旅人',description:cast[id][1],

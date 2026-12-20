@@ -1,4 +1,5 @@
 import card from './card.json' with {type:'json'}
+import {voices} from './voices.js'
 
 // Blocks are a local interpretation of the prose schedules. -1 means offstage.
 const routes={
@@ -24,18 +25,6 @@ const routes={
  古明地恋:[[0,-1,'休息'],[7,10,'在庭院漫步'],[11,0,'随人流闲逛'],[15,7,'听寺院钟声'],[19,10,'返回地底']]
 }
 const nights=/^(宇佐见堇子|露米娅|莉格露·奈特巴格|今泉影狼|封兽鵺|芙兰朵露·斯卡蕾特|哆来咪·苏伊特|宇佐见莲子|玛艾露贝莉·赫恩|胡桃)$/
-const greetings={
- 博丽灵梦:'先坐吧。茶还热着，扫帚就劳烦你顺手靠到墙边了。',
- 雾雨魔理沙:'来得正好！我有个新点子，想不想听听？',
- 本居小铃:'这本书的字，昨天和今天读起来居然不一样。你也来瞧瞧？',
- 上白泽慧音:'等我把这一行写完。今天想问哪段历史？',
- 射命丸文:'只耽误您一会儿。刚才那件事，您亲眼看见了吗？',
- 十六夜咲夜:'请稍候。红茶里要加几块糖？',
- 东风谷早苗:'你也知道外界的事？那我可有好多问题想问！',
- 琪露诺:'来比一场吧！这次我已经想好怎么赢了！',
- 魂魄妖梦:'抱歉，刚才想事情太入神了。你找我有什么事吗？',
- 藤原妹红:'跟紧一点。这里的竹子可不会给你指路。'
-}
 export const local=['走过村里的街巷','在参道附近停留','沿林间小径散步','沿溪边山道活动','在山上活动','在湖畔一带活动','沿竹林小径行走','在寺院附近停留','在月色下漫步','在樱花树下停留','在地底街巷活动']
 function route({name,home,guest},i){
  if(routes[name])return routes[name]
@@ -44,7 +33,7 @@ function route({name,home,guest},i){
  const start=6+i%4
  return [[0,-1,'休息'],[start,home,local[home]],[12,home,'午间小憩'],[14,home,local[home]],[19+i%4,-1,'休息']]
 }
-export const residents=card.roster.map((r,i)=>[r.name,r.identity,greetings[r.name]||'',card.profiles[r.entry].text,route(r,i)])
+export const residents=card.roster.map((r,i)=>[r.name,r.identity,voices[r.name][1],card.profiles[r.entry].text,route(r,i)])
 export function cardContext(id,place,context){
  const own=card.roster[id].entry
  const matches=Object.entries(card.profiles).filter(([key,data])=>key!==own&&

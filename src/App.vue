@@ -100,13 +100,13 @@ const selected=ref(-1)
 const convView=ref('normal')
 const nearby=computed(()=>nearbyAt(game.value))
 function offline(id){
-  const [name,,line]=cast[id]
+  const line=cast[id][2]
   if(relationship(game.value,id).couple){
     if(game.value.room)return '「茶还温着，来坐我旁边吧。难得有段时间只有我们两个人。」'
     if(game.value.partner===id)return '「再陪我走一会儿吧。今天想和你慢慢地走回去。」'
     return '「你来啦。刚才看见一件有趣的事，第一个就想说给你听。」'
   }
-  return line||name+'此时的安排是「'+activity(game.value,id,duty(game.value.minutes,id)[2])+'」。见你走近，便停下来看向你。'
+  return '「'+line+'」'
 }
 const here=computed(()=>nearby.value.includes(selected.value)?selected.value:nearby.value[0])
 const foldName=computed(()=>cast[here.value]?.[0]??(last.value?cast[last.value.id][0]:'回应'))
@@ -503,7 +503,7 @@ async function restore(event){
             <div class="row"><strong>{{cast[here][0]}}</strong><span>好感度 {{person.favor}}　恋慕程度 {{person.love}}</span></div>
             <small class="bio" :title="cast[here][1]"><em class="bond">{{bond.label}}</em> {{activity(game,here,duty(game.minutes,here)[2])}}</small>
             <small v-if="game.partner!==null&&here===game.partner" class="bio">同行中 · 已同游 {{game.trip.length}} 区 · 过夜、打工或跨日时分开</small>
-            <article>{{partial || currentLine?.outcome || currentLine?.reply || (cast[here][2]&&!bond.couple?'「'+cast[here][2]+'」':offline(here))}}<small v-if="currentLine?.effect&&!partial" class="effect">{{currentLine.effect}}</small></article>
+            <article>{{partial || currentLine?.outcome || currentLine?.reply || offline(here)}}<small v-if="currentLine?.effect&&!partial" class="effect">{{currentLine.effect}}</small></article>
             <form v-if="!offer('talk').reason" @submit.prevent="play('talk')"><input maxlength="500" v-model="draft" placeholder="想说点什么？"><button class="primary">会话 · 10 分</button></form>
             <div class="interactions">
             <div class="choices">

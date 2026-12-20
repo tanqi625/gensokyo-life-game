@@ -29,7 +29,7 @@ function removePreset(){
   <small>所有场景共用，留空时使用内置叙事。</small>
   <label>补充要求（可选）<textarea rows="3" maxlength="3000" v-model="narration.guide" placeholder="在这里填写你希望的语气、视角或篇幅"></textarea></label>
   <label>SillyTavern 聊天补全预设 · JSON<input type="file" accept=".json,application/json" :disabled="reading" @change="importPreset"></label>
-  <small>预设仅保存在当前浏览器，不随存档导出。</small>
+  <small>预设控制旁白和排版，角色对白统一用自然口语。浏览器会保存预设副本，修改 JSON 后请重新导入，仅影响之后生成的 AI 回应。</small>
   <p v-if="error" role="alert">{{error}}</p>
   <div v-if="narration.blocks.length" class="preset">
     <label><input type="checkbox" v-model="narration.enabled"> 使用 {{narration.name}}</label>

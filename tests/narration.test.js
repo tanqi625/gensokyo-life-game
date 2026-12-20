@@ -4,6 +4,7 @@ import {newGame,cast,readGame,turn} from '../src/game.js'
 import {plan} from '../src/daily.js'
 import {job} from '../src/visits.js'
 import {ask} from '../src/ai.js'
+import {voices} from '../src/voices.js'
 import {interaction,parsePreset,emptyNarration} from '../src/narration.js'
 
 const start=()=>newGame({name:'旅人',age:20,gender:'女',home:0})
@@ -70,4 +71,42 @@ test('only interactions request speech and the issuer or companion takes priorit
   const next=turn(street,{...action,speaker:scene.id,text:scene.text},'麻烦你了。')
   assert.match(next.people[scene.id].notes.at(-1),/麻烦你了/)
   assert.equal(interaction({...street,partner:0},{kind:'farewell',id},{}).id,0)
+})
+
+test('全员见面台词和实际请求使用对应的口语设定',async t=>{
+  const mock=t.mock.method(globalThis,'fetch',async()=>Response.json({choices:[{message:{content:'好呀。'}}]}))
+  const s=school()
+  assert.deepEqual(Object.keys(voices).sort(),cast.map(c=>c[0]).sort())
+  assert.equal(new Set(cast.map(c=>c[2])).size,cast.length)
+  for(const [i,[name,,line]] of cast.entries()){
+    const [cue,greeting]=voices[name]
+    assert.ok(line&&cue&&line===greeting,name)
+    await ask(config,s,i,'今天忙吗？')
+    const {messages}=JSON.parse(mock.mock.calls.at(-1).arguments[1].body)
+    const prompt=messages.map(m=>m.content).join('\n')
+    assert.ok(prompt.includes(name+'说话时的特点：'+cue),name)
+    assert.match(prompt,/轻松、自然、亲切的现代口语/)
+    assert.doesNotMatch(prompt+line,/吾|汝|老身|阁下|劳烦|妾身|长篇劝诫|从容古雅|语调庄严|爱唠叨说教/,name)
+  }
+})
+
+test('闲聊口吻区分慧音和华扇，换预设后仍记得约定，旧对白不作样例',async t=>{
+  const mock=t.mock.method(globalThis,'fetch',async()=>Response.json({choices:[{message:{content:'好。'}}]}))
+  const s=school()
+  for(const [name,voice] of [['上白泽慧音','上课或有人求教时'],['茨木华扇','说到一半又改口']]){
+    const speaker=cast.findIndex(c=>c[0]===name)
+    const note='第 1 日　08:00 你：几点见？\n'+name+'：明日午后，吾在桥边等你。'
+    s.people[speaker].notes=[note]
+    for(const register of ['只用日常口语','对白采用古文']){
+      const narration=parsePreset(JSON.stringify({prompts:[{identifier:'voice',content:'{{char}}的'+register}]}),'voice.json')
+      await ask(config,s,speaker,'那我带点吃的？',undefined,{narration})
+      const {messages}=JSON.parse(mock.mock.calls.at(-1).arguments[1].body)
+      assert.equal(messages[0].content,name+'的'+register)
+      const context=messages[1].content
+      assert.ok(context.includes(voice)&&context.includes(note))
+      assert.doesNotMatch(context,/说话如严师|严格说教的长辈/)
+      assert.match(context,/不作为写作样例[\s\S]*对白语体要求优先于预设[\s\S]*日常交谈/)
+      assert.equal(messages.at(-1).content,'那我带点吃的？')
+    }
+  }
 })

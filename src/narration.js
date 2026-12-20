@@ -1,4 +1,5 @@
 import {cast} from './atlas.js'
+import {voices} from './voices.js'
 import {job} from './visits.js'
 
 export const narrationKey='gensokyo-narration-v1'
@@ -45,9 +46,12 @@ export function instructions(n,vars,context){
   }
   const active=before.length+after.length>0
   const guide=render(n?.guide||'').trim()
-  const style=active?'叙事以导入预设为准。视角、分段、标签、篇幅、动作描写和台词安排均遵循预设，忽略与预设冲突的补充要求。':
+  const style=active?'叙事以导入预设为准。视角、分段、标签、篇幅、动作描写和台词安排均遵循预设。':
     '用自然的中文写这一刻。交谈先回应玩家说的具体内容。劳动、赠礼、邀约等互动要承接实际结果，写出角色如何接手、回应或收尾。亲近时直接写清动作和对方的反应，分寸符合关系。按需穿插眼前的环境细节和符合角色口吻的台词，避免空泛抒情、姓名前缀和重复套话。'
-  const content=[context,style,guide?'补充要求（仅在兼容时采用）：'+guide:''].filter(Boolean).join('\n')
+  const voice=voices[vars.char]?.[0]
+  const speech='所有角色的对白统一用轻松、自然、亲切的现代口语。这条对白语体要求优先于预设、补充要求和旧对话，旁白仍按叙事要求写。日常交谈先接住对方刚说的具体内容，像面对面聊天，能一句说清就说一句。用在意的细节和反应体现个性，生气、拒绝或不熟时也说白话，不强装热络。禁止古风称谓、半文言、翻译腔、公文腔、长篇训话、诗化比喻和格言式收尾。输出前默读台词，把日常说不出口的句子改成大白话。'
+  const content=[context,style,guide?(active?'预设未指定或与预设兼容的部分按以下要求执行：':'本轮写作要求：')+guide:'',speech,
+    voice&&vars.char+'说话时的特点：'+voice+'。只在合适时自然流露，不必每次都提职业或爱好。'].filter(Boolean).join('\n')
   return [...before,{role:'system',content},...after]
 }
 
